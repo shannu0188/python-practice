@@ -2544,3 +2544,18 @@ rclpy.init()
 node=Walk()
 rclpy.spin(node)
 rclpy.shutdown()
+
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import Float64MultiArray
+
+class ArmPublisher(Node):
+    def __init__(self):
+        super().__init__('arm_publisher')
+        self.pub = self.create_publisher(Float64MultiArray, '/arm_commands', 10)
+        self.timer = self.create_timer(1.0, self.move_arm)
+    def move_arm(self):
+        msg = Float64MultiArray()
+        msg.data = [0.5, 0.3, 0.2]
+        self.pub.publish(msg)
