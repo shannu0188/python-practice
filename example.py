@@ -2598,3 +2598,13 @@ edges = cv2.Canny(gray, 100, 200)
 cv2.imshow("Object Detection", edges)
 cv2.waitKey(0)
 cv2.destroyAllWindows()
+
+import cv2
+import numpy as np
+img = cv2.imread("robot.jpg")
+hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+lower = np.array([0, 100, 100])
+upper = np.array([10, 255, 255])
+mask = cv2.inRange(hsv, lower, upper)
+cv2.imshow("Color Detection", mask)
+cv2.waitKey(0)
