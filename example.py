@@ -2608,3 +2608,18 @@ upper = np.array([10, 255, 255])
 mask = cv2.inRange(hsv, lower, upper)
 cv2.imshow("Color Detection", mask)
 cv2.waitKey(0)
+
+
+import pyttsx3
+import rclpy
+from rclpy.node import Node
+class Speaker(Node):
+    def __init__(self):
+        super().__init__('speaker')
+        self.engine = pyttsx3.init()
+        self.engine.say("Hello ROS2")
+        self.engine.runAndWait()
+rclpy.init()
+node = Speaker()
+rclpy.spin_once(node)
+rclpy.shutdown()
