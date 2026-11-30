@@ -2638,3 +2638,16 @@ class Speaker(Node):
 rclpy.init()
 node = Speaker()
 rclpy.spin_once(node)
+
+import rclpy
+import pyttsx3
+from rclpy.node import Node
+from std_msgs.msg import String
+class Speaker(Node):
+    def __init__(self):
+        super().__init__('speaker')
+        self.engine = pyttsx3.init()
+        self.create_subscription(String, 'speech', self.callback, 10)
+    def callback(self, msg):
+        self.engine.say(msg.data)
+        self.engine.runAndWait()
