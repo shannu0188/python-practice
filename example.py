@@ -2623,3 +2623,18 @@ rclpy.init()
 node = Speaker()
 rclpy.spin_once(node)
 rclpy.shutdown()
+
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+class Speaker(Node):
+    def __init__(self):
+        super().__init__('speaker')
+        self.pub = self.create_publisher(String, 'speech', 10)
+        msg = String()
+        msg.data = "Hello everyone"
+        self.pub.publish(msg)
+rclpy.init()
+node = Speaker()
+rclpy.spin_once(node)
