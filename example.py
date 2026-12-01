@@ -2683,3 +2683,18 @@ rclpy.init()
 node = Listener()
 rclpy.spin(node)
 rclpy.shutdown()
+
+import rclpy
+from rclpy.node import Node
+from example_interfaces.srv import AddTwoInts
+class Server(Node):
+    def __init__(self):
+        super().__init__('server')
+        self.create_service(AddTwoInts, 'add', self.add)
+    def add(self, request, response):
+        response.sum = request.a + request.b
+        return response
+rclpy.init()
+node = Server()
+rclpy.spin(node)
+rclpy.shutdown()
