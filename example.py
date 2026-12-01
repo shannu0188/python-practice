@@ -2651,3 +2651,21 @@ class Speaker(Node):
     def callback(self, msg):
         self.engine.say(msg.data)
         self.engine.runAndWait()
+
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+class Talker(Node):
+    def __init__(self):
+        super().__init__('talker')
+        self.pub = self.create_publisher(String, 'topic', 10)
+        self.timer = self.create_timer(1.0, self.publish)
+    def publish(self):
+        msg = String()
+        msg.data = "Hello ROS 2"
+        self.pub.publish(msg)
+rclpy.init()
+node = Talker()
+rclpy.spin(node)
+rclpy.shutdown()
