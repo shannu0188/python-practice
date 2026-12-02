@@ -18,7 +18,7 @@
 
 # print(f"{'name':<15}: {name:>15}")
 # print(f"{'score':<15}: {score:>15}")
-# print(f"{'Status':<15}: {'Active':>15}")
+# print(f"{'Status':<15}: ⁴{'Active':>15}")
 
 # first = "one\t"
 # last = "two\t"
@@ -2714,3 +2714,17 @@ class Publisher(Node):
         msg.data = 'Hello ROS2'
         self.pub.publish(msg)
          
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+
+class Subscriber(Node):
+    def __init__(self):
+        super().__init__('subscriber')
+        self.sub = self.create_subscription(
+            String, 'topic', self.callback, 10)
+    def callback(self, msg):
+        self.get_logger().info(msg.data)
+rclpy.init()
+rclpy.spin(Subscriber())
+rclpy.shutdown()
