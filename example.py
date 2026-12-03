@@ -2923,3 +2923,123 @@ def main():
 if __name__ == '__main__':
     main()
      
+import rclpy
+from rclpy.node import Node
+
+from sensor_msgs.msg import Image
+from trajectory_msgs.msg import JointTrajectory
+from trajectory_msgs.msg import JointTrajectoryPoint
+
+from cv_bridge import CvBridge
+import cv2
+
+
+class FaceTrackingNeck(Node):
+
+    def __init__(self):
+        super().__init__('face_tracking_neck')
+
+        self.bridge = CvBridge()
+
+        self.pan = 0.0
+        self.tilt = 0.0
+
+        self.image_sub = self.create_subscription(
+            Image,
+            '/camera/image_raw',
+            self.image_callback,
+            10
+        )
+
+        self.pub = self.create_publisher(
+            JointTrajectory,
+            '/neck_controller/joint_trajectory',
+            10
+        )
+
+        self.face_detector = cv2.CascadeClassifier(
+            cv2.data.haarcascades +
+            'haarcascade_frontalface_default.xml'
+        )
+
+    def image_callback(self, msg):
+
+        frame = self.bridge.imgmsg_to_cv2(
+            msg, 'bgr8'
+        )
+
+        gray = cv2.cvtColor(
+            frame, cv2.COLOR_BGR2GRAY
+        )
+
+        faces = self.face_detector.detectMultiScale(
+            gray, 1.3, 5
+        )
+
+        if len(faces) > 0:
+
+            x, y, w, h = max(
+                faces, key=lambda f: f[2] * f[3]
+            )
+
+            height, width = frame.shape[:2]
+
+            center_x = x + w / 2
+            center_y = y + h / 2
+
+            error_x = (center_x - width / 2) / width
+            error_y = (center_y - height / 2) / height
+
+            self.pan -= error_x * 0.1
+            self.tilt -= error_y * 0.1
+
+            self.pan = max(-1.0, min(1.0, self.pan))
+            self.tilt = max(-0.5, min(0.5, self.tilt))
+
+            self.publish_neck()
+
+            cv2.rectangle(
+                frame, (x, y),
+                (x + w, y + h), (0, 255, 0), 2
+            )
+
+        cv2.imshow('Face Tracking', frame)
+        cv2.waitKey(1)
+
+    def publish_neck(self):
+
+        msg = JointTrajectory()
+
+        msg.joint_names = [
+            'neck_pan_joint',
+            'neck_tilt_joint'
+        ]
+
+        point = JointTrajectoryPoint()
+        point.positions = [self.pan, self.tilt]
+        point.time_from_start.sec = 1
+
+        msg.points.append(point)
+
+        self.pub.publish(msg)
+
+
+def main():
+
+    rclpy.init()
+
+    node = FaceTrackingNeck()
+
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+
+    cv2.destroyAllWindows()
+    node.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+     
