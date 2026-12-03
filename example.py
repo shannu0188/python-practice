@@ -2744,3 +2744,77 @@ class Server(Node):
 rclpy.init()
 rclpy.spin(Server())
 rclpy.shutdown()
+
+import rclpy
+from rclpy.node import Node
+
+from trajectory_msgs.msg import JointTrajectory
+from trajectory_msgs.msg import JointTrajectoryPoint
+
+
+class NeckControl(Node):
+
+    def __init__(self):
+        super().__init__('neck_control')
+
+        self.publisher = self.create_publisher(
+            JointTrajectory,
+            '/neck_controller/joint_trajectory',
+            10
+        )
+
+        self.timer = self.create_timer(2.0, self.move_neck)
+
+        self.positions = [
+            [0.5, 0.0],    # Turn left
+            [-0.5, 0.0],   # Turn right
+            [0.0, 0.3],    # Look up
+            [0.0, -0.3],   # Look down
+            [0.0, 0.0]     # Center
+        ]
+
+        self.index = 0
+
+    def move_neck(self):
+
+        msg = JointTrajectory()
+
+        msg.joint_names = [
+            'neck_pan_joint',
+            'neck_tilt_joint'
+        ]
+
+        point = JointTrajectoryPoint()
+
+        point.positions = self.positions[self.index]
+        point.time_from_start.sec = 1
+
+        msg.points.append(point)
+
+        self.publisher.publish(msg)
+
+        self.get_logger().info(
+            f'Neck position: {point.positions}'
+        )
+
+        self.index = (self.index + 1) % len(self.positions)
+
+
+def main(args=None):
+
+    rclpy.init(args=args)
+
+    node = NeckControl()
+
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+
+    node.destroy_node()
+    rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
+     
