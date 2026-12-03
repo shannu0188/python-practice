@@ -2817,4 +2817,109 @@ def main(args=None):
 
 if __name__ == '__main__':
     main()
+
+
+
+import rclpy
+from rclpy.node import Node
+from trajectory_msgs.msg import JointTrajectory
+from trajectory_msgs.msg import JointTrajectoryPoint
+
+import sys
+import termios
+import tty
+
+
+class KeyboardNeck(Node):
+
+    def __init__(self):
+        super().__init__('keyboard_neck')
+
+        self.pub = self.create_publisher(
+            JointTrajectory,
+            '/neck_controller/joint_trajectory',
+            10
+        )
+
+        self.pan = 0.0
+        self.tilt = 0.0
+
+    def publish_neck(self):
+
+        msg = JointTrajectory()
+
+        msg.joint_names = [
+            'neck_pan_joint',
+            'neck_tilt_joint'
+        ]
+
+        point = JointTrajectoryPoint()
+        point.positions = [self.pan, self.tilt]
+        point.time_from_start.sec = 1
+
+        msg.points.append(point)
+
+        self.pub.publish(msg)
+
+        self.get_logger().info(
+            f'Pan: {self.pan:.2f}, Tilt: {self.tilt:.2f}'
+        )
+
+
+def main():
+
+    rclpy.init()
+
+    node = KeyboardNeck()
+
+    settings = termios.tcgetattr(sys.stdin)
+
+    print("\nNECK CONTROL")
+    print("a = Left | d = Right")
+    print("w = Up   | s = Down")
+    print("c = Center | q = Quit")
+
+    try:
+        while True:
+
+            tty.setraw(sys.stdin.fileno())
+            key = sys.stdin.read(1)
+            termios.tcsetattr(
+                sys.stdin, termios.TCSADRAIN, settings
+            )
+
+            if key == 'a':
+                node.pan += 0.1
+
+            elif key == 'd':
+                node.pan -= 0.1
+
+            elif key == 'w':
+                node.tilt += 0.1
+
+            elif key == 's':
+                node.tilt -= 0.1
+
+            elif key == 'c':
+                node.pan = 0.0
+                node.tilt = 0.0
+
+            elif key == 'q':
+                break
+
+            node.pan = max(-1.0, min(1.0, node.pan))
+            node.tilt = max(-0.5, min(0.5, node.tilt))
+
+            node.publish_neck()
+
+    finally:
+        termios.tcsetattr(
+            sys.stdin, termios.TCSADRAIN, settings
+        )
+        node.destroy_node()
+        rclpy.shutdown()
+
+
+if __name__ == '__main__':
+    main()
      
