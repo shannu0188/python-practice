@@ -3082,3 +3082,19 @@ class Server(Node):
 rclpy.init()
 node = Server()
 rclpy.spin(node)
+
+import rclpy
+from rclpy.node import Node
+
+class TimerNode(Node):
+    def __init__(self):
+        super().__init__('timer_node')
+        self.count = 0
+        self.timer = self.create_timer(1.0, self.callback)
+    def callback(self):
+        self.count += 1
+        self.get_logger().info(str(self.count))
+
+rclpy.init()
+node = TimerNode()
+rclpy.spin(node)
