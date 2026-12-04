@@ -3061,3 +3061,24 @@ rclpy.init()
 node = Client()
 rclpy.spin_until_future_complete(node, node.future)
 print(node.future.result().sum)
+
+
+import rclpy
+from rclpy.node import Node
+from rclpy.action import ActionServer
+from example_interfaces.action import Fibonacci
+
+class Server(Node):
+    def __init__(self):
+        super().__init__('action_server')
+        self.server = ActionServer(
+            self, Fibonacci, 'fibonacci', self.execute)
+    def execute(self, goal_handle):
+        goal_handle.succeed()
+        result = Fibonacci.Result()
+        result.sequence = [0, 1, 1, 2, 3]
+        return result
+
+rclpy.init()
+node = Server()
+rclpy.spin(node)
