@@ -3043,3 +3043,21 @@ def main():
 if __name__ == '__main__':
     main()
      
+import rclpy
+from rclpy.node import Node
+from example_interfaces.srv import AddTwoInts
+
+class Client(Node):
+    def __init__(self):
+        super().__init__('client')
+        self.cli = self.create_client(AddTwoInts, 'add')
+        while not self.cli.wait_for_service(1.0):
+            pass
+        req = AddTwoInts.Request()
+        req.a, req.b = 5, 10
+        self.future = self.cli.call_async(req)
+
+rclpy.init()
+node = Client()
+rclpy.spin_until_future_complete(node, node.future)
+print(node.future.result().sum)
