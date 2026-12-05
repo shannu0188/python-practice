@@ -3098,3 +3098,13 @@ class TimerNode(Node):
 rclpy.init()
 node = TimerNode()
 rclpy.spin(node)
+
+
+import pyttsx3
+engine = pyttsx3.init()
+engine.say("Hello everyone")
+engine.say("I am a ROS 2 robot")
+engine.say("I can speak")
+engine.say("How are you?")
+engine.say("Welcome")
+engine.runAndWait()
