@@ -3119,3 +3119,15 @@ msg.linear.x = 0.5
 pub.publish(msg)
 node.destroy_node()
 rclpy.shutdown()
+
+
+import rclpy
+from geometry_msgs.msg import Twist
+rclpy.init()
+node = rclpy.create_node('turn')
+pub = node.create_publisher(Twist, '/cmd_vel', 10)
+msg = Twist()
+msg.angular.z = 0.5
+pub.publish(msg)
+node.destroy_node()
+rclpy.shutdown()
