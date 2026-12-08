@@ -3186,3 +3186,19 @@ rclpy.init()
 node = Server()
 rclpy.spin(node)
 rclpy.shutdown()
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+
+class Publisher(Node):
+    def __init__(self):
+        super().__init__('robot_publisher')
+        self.pub = self.create_publisher(String, 'topic', 10)
+        self.timer = self.create_timer(1.0, self.send)
+    def send(self):
+        msg = String()
+        msg.data = "Hello Robot"
+        self.pub.publish(msg)
+rclpy.init()
+rclpy.spin(Publisher())
