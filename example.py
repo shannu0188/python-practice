@@ -3202,3 +3202,16 @@ class Publisher(Node):
         self.pub.publish(msg)
 rclpy.init()
 rclpy.spin(Publisher())
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+
+class Subscriber(Node):
+    def __init__(self):
+        super().__init__('robot_subscriber')
+        self.sub = self.create_subscription(String, 'topic', self.receive, 10)
+    def receive(self, msg):
+        self.get_logger().info(msg.data)
+rclpy.init()
+rclpy.spin(Subscriber())
