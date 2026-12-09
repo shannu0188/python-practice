@@ -3229,3 +3229,17 @@ class Server(Node):
         return response
 rclpy.init()
 rclpy.spin(Server())
+
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+class RobotPublisher(Node):
+ def __init__(self):
+  super().__init__('robot_publisher')
+  self.pub=self.create_publisher(String,'robot_topic',10)
+  self.timer=self.create_timer(1.0,self.send)
+ def send(self):
+  msg=String(); msg.data='Robot Running'
+  self.pub.publish(msg)
+rclpy.init(); rclpy.spin(RobotPublisher())
