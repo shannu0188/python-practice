@@ -3255,3 +3255,18 @@ class RobotSubscriber(Node):
  def receive(self,msg):
   self.get_logger().info(msg.data)
 rclpy.init(); rclpy.spin(RobotSubscriber())
+
+
+import rclpy
+from geometry_msgs.msg import Twist
+from rclpy.node import Node
+rclpy.init()
+node=Node('robot_movement')
+pub=node.create_publisher(Twist,'cmd_vel',10)
+msg=Twist()
+msg.linear.x=0.5
+msg.angular.z=0.0
+def move():
+ pub.publish(msg)
+node.create_timer(0.1,move)
+rclpy.spin(node)
