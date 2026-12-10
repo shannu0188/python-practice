@@ -3270,3 +3270,17 @@ def move():
  pub.publish(msg)
 node.create_timer(0.1,move)
 rclpy.spin(node)
+
+
+import rclpy
+from geometry_msgs.msg import Twist
+from rclpy.node import Node
+
+rclpy.init()
+node = Node('forward_robot')
+pub = node.create_publisher(Twist, '/cmd_vel', 10)
+msg = Twist()
+msg.linear.x = 0.5
+pub.publish(msg)
+rclpy.spin_once(node, timeout_sec=2)
+rclpy.shutdown()
