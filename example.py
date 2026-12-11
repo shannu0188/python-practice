@@ -3324,4 +3324,14 @@ pub.publish(msg)
 node.get_logger().info('Robot standing up')
 rclpy.spin_once(node)
 
+import rclpy
+from rclpy.node import Node
+class Robot(Node):
+    def __init__(self):
+        super().__init__('standup')
+        self.timer = self.create_timer(2.0, self.stand)
+    def stand(self):
+        self.get_logger().info('Robot stand up')
+rclpy.init()
+rclpy.spin(Robot())
 
