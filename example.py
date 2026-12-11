@@ -3311,3 +3311,17 @@ msg.angular.z = 0.5
 pub.publish(msg)
 rclpy.spin_once(node, timeout_sec=2)
 rclpy.shutdown()
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+rclpy.init()
+node = Node('robot_standup')
+pub = node.create_publisher(String, '/robot/action', 10)
+msg = String()
+msg.data = 'stand_up'
+pub.publish(msg)
+node.get_logger().info('Robot standing up')
+rclpy.spin_once(node)
+
+
