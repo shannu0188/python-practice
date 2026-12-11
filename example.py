@@ -3335,3 +3335,17 @@ class Robot(Node):
 rclpy.init()
 rclpy.spin(Robot())
 
+
+import rclpy
+from rclpy.node import Node
+class Robot(Node):
+    def __init__(self):
+        super().__init__('robot')
+        self.standing = False
+    def stand_up(self):
+        self.standing = True
+        self.get_logger().info('Standing')
+rclpy.init()
+robot = Robot()
+robot.stand_up()
+robot.destroy_node()
