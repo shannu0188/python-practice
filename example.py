@@ -3369,3 +3369,17 @@ node = Client()
 rclpy.spin_until_future_complete(node, node.future)
 print(node.future.result().sum)
 rclpy.shutdown()
+
+
+import rclpy
+from rclpy.node import Node
+
+class TimerNode(Node):
+    def __init__(self):
+        super().__init__('timer_node')
+        self.timer = self.create_timer(1.0, self.callback)
+    def callback(self):
+        self.get_logger().info('Timer Running')
+rclpy.init()
+rclpy.spin(TimerNode())
+rclpy.shutdown()
