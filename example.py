@@ -3383,3 +3383,16 @@ class TimerNode(Node):
 rclpy.init()
 rclpy.spin(TimerNode())
 rclpy.shutdown()
+
+import rclpy
+from rclpy.node import Node
+
+class ParamNode(Node):
+    def __init__(self):
+        super().__init__('param_node')
+        self.declare_parameter('speed', 10)
+        value = self.get_parameter('speed').value
+        self.get_logger().info(str(value))
+rclpy.init()
+rclpy.spin(ParamNode())
+rclpy.shutdown()
