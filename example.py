@@ -3396,3 +3396,31 @@ class ParamNode(Node):
 rclpy.init()
 rclpy.spin(ParamNode())
 rclpy.shutdown()
+
+
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Image
+from cv_bridge import CvBridge
+from ultralytics import YOLO
+
+class ObjectDetector(Node):
+    def __init__(self):
+        super().__init__('object_detector')
+        self.model = YOLO('yolov8n.pt')
+        self.bridge = CvBridge()
+        self.sub = self.create_subscription(Image, '/camera/image_raw', self.detect, 10)
+
+    def detect(self, msg):
+        image = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
+        results = self.model(image)
+        for obj in results[0].boxes:
+            name = self.model.names[int(obj.cls[0])]
+            if name in ['person', 'car', 'bottle', 'chair']:
+                self.get_logger().info(f'Object detected: {name}')
+
+rclpy.init()
+node = ObjectDetector()
+rclpy.spin(node)
+rclpy.shutdown()
+
