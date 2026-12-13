@@ -3446,3 +3446,29 @@ class Detector(Node):
 rclpy.init()
 rclpy.spin(Detector())
 rclpy.shutdown()
+
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Image
+from cv_bridge import CvBridge
+from ultralytics import YOLO
+
+class Counter(Node):
+    def __init__(self):
+        super().__init__('object_counter')
+        self.model = YOLO('yolov8n.pt')
+        self.bridge = CvBridge()
+        self.create_subscription(Image, '/camera/image_raw', self.detect, 10)
+
+    def detect(self, msg):
+        img = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
+        counts = {'person': 0, 'car': 0, 'bottle': 0, 'chair': 0}
+        for box in self.model(img)[0].boxes:
+            name = self.model.names[int(box.cls[0])]
+            if name in counts: counts[name] += 1
+        self.get_logger().info(str(counts))
+
+rclpy.init()
+node = Counter()
+rclpy.spin(node)
+rclpy.shutdown()
