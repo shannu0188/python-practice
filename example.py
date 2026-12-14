@@ -3472,3 +3472,26 @@ rclpy.init()
 node = Counter()
 rclpy.spin(node)
 rclpy.shutdown()
+
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+
+class ObjectDetector(Node):
+    def __init__(self):
+        super().__init__('object_detector')
+        self.pub = self.create_publisher(String, '/object_type', 10)
+        self.timer = self.create_timer(1.0, self.detect)
+
+    def detect(self):
+        objects = ['Bottle', 'Person', 'Chair', 'Box']
+        msg = String()
+        msg.data = objects[0]
+        self.pub.publish(msg)
+        self.get_logger().info(f'Object: {msg.data}')
+
+rclpy.init()
+node = ObjectDetector()
+rclpy.spin(node)
+rclpy.shutdown()
