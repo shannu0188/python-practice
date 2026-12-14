@@ -3521,3 +3521,29 @@ class Detector(Node):
 rclpy.init()
 node = Detector()
 rclpy.spin(node)
+
+
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Image
+from cv_bridge import CvBridge
+from ultralytics import YOLO
+
+class Detector(Node):
+    def __init__(self):
+        super().__init__('detector')
+        self.model = YOLO('yolov8n.pt')
+        self.bridge = CvBridge()
+        self.sub = self.create_subscription(Image, '/camera/image_raw', self.callback, 10)
+
+    def callback(self, msg):
+        img = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
+        results = self.model(img)
+        for box in results[0].boxes:
+            name = self.model.names[int(box.cls[0])]
+            conf = float(box.conf[0])
+            self.get_logger().info(f'{name}: {conf:.2f}')
+
+rclpy.init()
+node = Detector()
+rclpy.spin(node)
