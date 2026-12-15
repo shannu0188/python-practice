@@ -3567,3 +3567,23 @@ class DogDetector(Node):
 rclpy.init()
 rclpy.spin(DogDetector())
 rclpy.shutdown()
+
+import rclpy
+from rclpy.node import Node
+from std_msgs.msg import String
+
+class CatDetector(Node):
+    def __init__(self):
+        super().__init__('cat_detector')
+        self.pub = self.create_publisher(String, '/detected_object', 10)
+        self.create_timer(1.0, self.detect)
+
+    def detect(self):
+        msg = String()
+        msg.data = 'Cat Detected'
+        self.pub.publish(msg)
+        self.get_logger().info('Cat Detected')
+
+rclpy.init()
+rclpy.spin(CatDetector())
+rclpy.shutdown()
