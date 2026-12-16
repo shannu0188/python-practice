@@ -3658,3 +3658,28 @@ class PersonDetector(Node):
 
 rclpy.init()
 node = PersonDetector()
+
+
+import rclpy
+from rclpy.node import Node
+from ultralytics import YOLO
+import cv2
+
+class CarDetector(Node):
+    def __init__(self):
+        super().__init__('car_detector')
+        self.model = YOLO('yolov8n.pt')
+        self.cap = cv2.VideoCapture(0)
+        while True:
+            ret, frame = self.cap.read()
+            if not ret: break
+            results = self.model(frame)
+            for r in results:
+                for b in r.boxes:
+                    if int(b.cls[0]) == 2:
+                        print("Car detected")
+            cv2.imshow("Car Detection", frame)
+            if cv2.waitKey(1) == 27: break
+
+rclpy.init()
+node = CarDetector()
