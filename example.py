@@ -3608,3 +3608,30 @@ class MangoDetector(Node):
 rclpy.init()
 rclpy.spin(MangoDetector())
 rclpy.shutdown()
+
+
+import rclpy
+from rclpy.node import Node
+from ultralytics import YOLO
+import cv2
+
+class ObjectDetector(Node):
+    def __init__(self):
+        super().__init__('object_detector')
+        self.model = YOLO('yolov8n.pt')
+        self.cap = cv2.VideoCapture(0)
+        while True:
+            ret, frame = self.cap.read()
+            if not ret: break
+            results = self.model(frame)
+            for r in results:
+                for box in r.boxes:
+                    cls = int(box.cls[0])
+                    if cls in [0, 2, 5, 7]: print(self.model.names[cls])
+            cv2.imshow('Detection', frame)
+            if cv2.waitKey(1) == 27: break
+
+rclpy.init()
+node = ObjectDetector()
+rclpy.spin(node)
+
