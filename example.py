@@ -3756,3 +3756,27 @@ node = ObjectDetector()
 rclpy.spin(node)
 rclpy.shutdown()
 
+import rclpy
+from rclpy.node import Node
+from ultralytics import YOLO
+import cv2
+
+class BicycleDetector(Node):
+    def __init__(self):
+        super().__init__('bicycle_detector')
+        self.model = YOLO('yolov8n.pt')
+        self.cap = cv2.VideoCapture(0)
+        while True:
+            ret, frame = self.cap.read()
+            if not ret:
+                break
+            results = self.model(frame, classes=[1])
+            cv2.imshow('Bicycle Detection', results[0].plot())
+            if cv2.waitKey(1) == 27:
+                break
+
+rclpy.init()
+node = BicycleDetector()
+rclpy.spin(node)
+rclpy.shutdown()
+
