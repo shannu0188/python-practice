@@ -3824,4 +3824,33 @@ node = FoodDetection()
 node.detect()
 rclpy.shutdown()
 
+import rclpy
+from rclpy.node import Node
+from ultralytics import YOLO
+import cv2
+
+class PizzaDetection(Node):
+    def __init__(self):
+        super().__init__('pizza_detection')
+        self.model = YOLO('food.pt')
+        self.cap = cv2.VideoCapture(0)
+
+    def detect(self):
+        while True:
+            ret, frame = self.cap.read()
+            if not ret: break
+            results = self.model(frame)
+            for r in results:
+                for b in r.boxes:
+                    if self.model.names[int(b.cls[0])] == 'pizza':
+                        print("Pizza Detected!")
+            cv2.imshow("Pizza Detection", frame)
+            if cv2.waitKey(1) == 27: break
+
+rclpy.init()
+node = PizzaDetection()
+node.detect()
+rclpy.shutdown()
+
+
 
