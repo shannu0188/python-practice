@@ -3880,6 +3880,29 @@ node = BurgerDetection()
 node.detect()
 rclpy.shutdown()
 
+import rclpy
+from rclpy.node import Node
+from ultralytics import YOLO
+import cv2
+
+class WaterDetector(Node):
+    def __init__(self):
+        super().__init__('water_detector')
+        self.model = YOLO('best.pt')
+        self.cap = cv2.VideoCapture(0)
+        while True:
+            ret, frame = self.cap.read()
+            if not ret: break
+            results = self.model(frame)
+            for r in results:
+                print(r.boxes)
+            cv2.imshow("Water Detection", frame)
+            if cv2.waitKey(1) == 27: break
+
+rclpy.init()
+node = WaterDetector()
+rclpy.spin(node)
+rclpy.shutdown()
 
 
 
