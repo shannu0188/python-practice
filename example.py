@@ -3972,4 +3972,24 @@ node = FishDetection()
 rclpy.spin(node)
 rclpy.shutdown()
 
+import rclpy
+from rclpy.node import Node
+from ultralytics import YOLO
+import cv2
+class ChickenDetection(Node):
+    def __init__(self):
+        super().__init__('chicken_detection')
+        self.model = YOLO('chicken_model.pt')
+        self.cap = cv2.VideoCapture(0)
+        while True:
+            ret, frame = self.cap.read()
+            if not ret: break
+            results = self.model(frame)
+            cv2.imshow("Chicken Detection", results[0].plot())
+            cv2.waitKey(1)
+rclpy.init()
+node = ChickenDetection()
+rclpy.spin(node)
+rclpy.shutdown()
+
 
