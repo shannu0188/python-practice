@@ -3992,4 +3992,22 @@ node = ChickenDetection()
 rclpy.spin(node)
 rclpy.shutdown()
 
+import rclpy
+from rclpy.node import Node
+from ultralytics import YOLO
+import cv2
+class EggDetection(Node):
+    def __init__(self):
+        super().__init__('egg_detection')
+        self.model = YOLO('egg_model.pt')
+        self.cap = cv2.VideoCapture(0)
+        while True:
+            ret, frame = self.cap.read()
+            if not ret: break
+            results = self.model(frame)
+            cv2.imshow("Egg Detection", results[0].plot())
+            cv2.waitKey(1)
+rclpy.init()
+node = EggDetection()
+rclpy.spin(node)
 
