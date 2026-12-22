@@ -4011,3 +4011,26 @@ rclpy.init()
 node = EggDetection()
 rclpy.spin(node)
 
+import rclpy
+from rclpy.node import Node
+from ultralytics import YOLO
+import cv2
+
+class FireDetector(Node):
+    def __init__(self):
+        super().__init__('fire_detector')
+        self.model = YOLO('fire.pt')
+        self.cap = cv2.VideoCapture(0)
+        while True:
+            ret, frame = self.cap.read()
+            if not ret: break
+            results = self.model(frame)
+            for r in results:
+                r.show()
+            cv2.waitKey(1)
+
+rclpy.init()
+node = FireDetector()
+rclpy.spin(node)
+rclpy.shutdown()
+
