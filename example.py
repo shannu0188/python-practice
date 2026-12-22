@@ -4049,4 +4049,17 @@ while rclpy.ok():
         print("LIGHT ON" if brightness > 100 else "LIGHT OFF")
 rclpy.shutdown()
 
+import rclpy
+from rclpy.node import Node
+import cv2
+rclpy.init()
+node = Node('moonlight_detector')
+cap = cv2.VideoCapture(0)
+while rclpy.ok():
+    ret, frame = cap.read()
+    if ret:
+        gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+        print("MOONLIGHT" if gray.mean() > 20 and gray.mean() < 100 else "DARK")
+rclpy.shutdown()
+
 
