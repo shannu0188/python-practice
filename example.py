@@ -4085,4 +4085,32 @@ rclpy.init()
 rclpy.spin(Detector())
 rclpy.shutdown()
 
+import rclpy
+import cv2
+from rclpy.node import Node
+from ultralytics import YOLO
+
+class Detector(Node):
+    def __init__(self):
+        super().__init__('mobile_detector')
+        self.model = YOLO('yolov8n.pt')
+        self.cap = cv2.VideoCapture(0)
+        self.create_timer(0.1, self.detect)
+
+    def detect(self):
+        ret, frame = self.cap.read()
+        if ret:
+            result = self.model(frame)[0]
+            for box in result.boxes:
+                name = self.model.names[int(box.cls[0])]
+                if name in ['person','car','bicycle','dog']:
+                    print('Detected:', name)
+            cv2.imshow('Mobile Detection', result.plot())
+            cv2.waitKey(1)
+
+rclpy.init()
+rclpy.spin(Detector())
+rclpy.shutdown()
+
+
 
