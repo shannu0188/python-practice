@@ -4112,5 +4112,15 @@ rclpy.init()
 rclpy.spin(Detector())
 rclpy.shutdown()
 
-
+import rclpy
+from rclpy.node import Node
+class Talker(Node):
+    def __init__(self):
+        super().__init__('talker')
+        self.pub = self.create_publisher(String, 'topic', 10)
+        self.timer = self.create_timer(1.0, self.publish)
+    def publish(self):
+        self.pub.publish(String(data='Hello ROS 2'))
+rclpy.init()
+rclpy.spin(Talker())
 
