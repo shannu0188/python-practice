@@ -4062,4 +4062,27 @@ while rclpy.ok():
         print("MOONLIGHT" if gray.mean() > 20 and gray.mean() < 100 else "DARK")
 rclpy.shutdown()
 
+import rclpy
+import cv2
+from rclpy.node import Node
+from ultralytics import YOLO
+
+class Detector(Node):
+    def __init__(self):
+        super().__init__('object_detector')
+        self.model = YOLO('yolov8n.pt')
+        self.cap = cv2.VideoCapture(0)
+        self.create_timer(0.1, self.detect)
+
+    def detect(self):
+        ret, frame = self.cap.read()
+        if ret:
+            results = self.model(frame)
+            cv2.imshow('Object Detection', results[0].plot())
+            cv2.waitKey(1)
+
+rclpy.init()
+rclpy.spin(Detector())
+rclpy.shutdown()
+
 
