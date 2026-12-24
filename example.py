@@ -4124,3 +4124,28 @@ class Talker(Node):
 rclpy.init()
 rclpy.spin(Talker())
 
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Image
+from cv_bridge import CvBridge
+from ultralytics import YOLO
+
+class Detector(Node):
+    def __init__(self):
+        super().__init__('object_detector')
+        self.model = YOLO('yolov8n.pt')
+        self.bridge = CvBridge()
+        self.sub = self.create_subscription(Image, '/camera/image_raw', self.callback, 10)
+
+    def callback(self, msg):
+        frame = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
+        results = self.model(frame)
+        for r in results:
+            for box in r.boxes:
+                name = self.model.names[int(box.cls)]
+                if name in ['person', 'car', 'dog', 'cat']:
+                    self.get_logger().info(f'Detected: {name}')
+
+rclpy.init()
+node = Detector()
+rclpy.spin(node)
