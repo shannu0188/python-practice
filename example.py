@@ -4200,3 +4200,36 @@ rclpy.init()
 node = Detector()
 rclpy.spin(node)
 
+import rclpy
+from rclpy.node import Node
+from ultralytics import YOLO
+import cv2
+
+class ObjectDetector(Node):
+    def __init__(self):
+        super().__init__('object_detector')
+        self.model = YOLO('yolov8n.pt')
+        self.cap = cv2.VideoCapture(0)
+        self.classes = ['person', 'car', 'bus', 'bicycle']
+
+    def detect(self):
+        ret, frame = self.cap.read()
+        if ret:
+            results = self.model(frame)
+            for r in results:
+                for box in r.boxes:
+                    name = self.model.names[int(box.cls[0])]
+                    if name in self.classes:
+                        print("Detected:", name)
+            cv2.imshow("Object Detection", results[0].plot())
+            cv2.waitKey(1)
+
+def main():
+    rclpy.init()
+    node = ObjectDetector()
+    while rclpy.ok():
+        node.detect()
+    node.cap.release()
+    rclpy.shutdown()
+
+
