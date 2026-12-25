@@ -4257,4 +4257,28 @@ def main():
         node.detect()
     node.cap.release()
     rclpy.shutdown()
+import rclpy
+from rclpy.node import Node
+from ultralytics import YOLO
+import cv2
 
+class FlightDetector(Node):
+    def __init__(self):
+        super().__init__('flight_detector')
+        self.model = YOLO('yolov8n.pt')
+        self.cap = cv2.VideoCapture(0)
+
+    def detect(self):
+        ret, frame = self.cap.read()
+        if ret:
+            results = self.model(frame, classes=[4])
+            cv2.imshow("Airplane Detection", results[0].plot())
+            cv2.waitKey(1)
+
+def main():
+    rclpy.init()
+    node = FlightDetector()
+    while rclpy.ok():
+        node.detect()
+    node.cap.release()
+    rclpy.shutdown()
