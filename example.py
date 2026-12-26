@@ -4307,3 +4307,30 @@ rclpy.init()
 node = BookDetection()
 rclpy.spin(node)
 
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Image
+from cv_bridge import CvBridge
+from ultralytics import YOLO
+
+class NotebookDetection(Node):
+    def __init__(self):
+        super().__init__('notebook_detection')
+        self.model = YOLO('best.pt')
+        self.bridge = CvBridge()
+        self.create_subscription(Image, '/camera/image_raw', self.detect, 10)
+
+    def detect(self, msg):
+        img = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
+        results = self.model(img)
+        for r in results:
+            for box in r.boxes:
+                if self.model.names[int(box.cls[0])] == 'notebook':
+                    self.get_logger().info('Notebook Detected!')
+
+rclpy.init()
+node = NotebookDetection()
+rclpy.spin(node)
+rclpy.shutdown()
+
+
