@@ -4405,3 +4405,27 @@ while True:
 cap.release()
 cv2.destroyAllWindows()
 rclpy.shutdown()
+
+import rclpy
+from rclpy.node import Node
+from ultralytics import YOLO
+import cv2
+
+rclpy.init()
+node = Node('keyboard_detector')
+model = YOLO('best.pt')
+cap = cv2.VideoCapture(0)
+
+while True:
+    ret, frame = cap.read()
+    if not ret: break
+    results = model(frame)
+    for box in results[0].boxes:
+        if model.names[int(box.cls[0])] == 'keyboard':
+            print("Keyboard Detected!")
+    cv2.imshow("Keyboard Detection", frame)
+    if cv2.waitKey(1) == 27: break
+
+cap.release()
+cv2.destroyAllWindows()
+rclpy.shutdown()
