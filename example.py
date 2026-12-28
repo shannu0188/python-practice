@@ -4455,4 +4455,28 @@ rclpy.init()
 node = ShipDetection()
 rclpy.spin(node)
 
+import rclpy
+from rclpy.node import Node
+from ultralytics import YOLO
+import cv2
+
+class BuoyDetection(Node):
+    def __init__(self):
+        super().__init__('buoy_detection')
+        self.model = YOLO('best.pt')
+        self.cap = cv2.VideoCapture(0)
+        while True:
+            ret, frame = self.cap.read()
+            if not ret: break
+            results = self.model(frame)
+            for r in results:
+                for b in r.boxes:
+                    print("Buoy:", self.model.names[int(b.cls)])
+            cv2.imshow("Buoy Detection", frame)
+            if cv2.waitKey(1) == 27: break
+
+rclpy.init()
+node = BuoyDetection()
+rclpy.spin(node)
+
 
