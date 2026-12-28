@@ -4479,4 +4479,29 @@ rclpy.init()
 node = BuoyDetection()
 rclpy.spin(node)
 
+import rclpy
+from rclpy.node import Node
+from ultralytics import YOLO
+import cv2
+
+class ObjectDetection(Node):
+    def __init__(self):
+        super().__init__('object_detection')
+        self.model = YOLO('yolov8n.pt')
+        self.cap = cv2.VideoCapture(0)
+        while True:
+            ret, frame = self.cap.read()
+            if not ret: break
+            results = self.model(frame)
+            for r in results:
+                for box in r.boxes:
+                    if int(box.cls) in [0, 1, 2, 3]:
+                        print(self.model.names[int(box.cls)])
+            cv2.imshow("ROS2 Detection", frame)
+            if cv2.waitKey(1) == 27: break
+
+rclpy.init()
+node = ObjectDetection()
+rclpy.spin(node)
+
 
