@@ -4504,4 +4504,23 @@ rclpy.init()
 node = ObjectDetection()
 rclpy.spin(node)
 
+import rclpy
+from rclpy.node import Node
+from ultralytics import YOLO
+import cv2
+
+rclpy.init()
+model = YOLO('best.pt')
+cap = cv2.VideoCapture(0)
+while rclpy.ok():
+    ret, frame = cap.read()
+    if ret:
+        results = model(frame, conf=0.5)
+        cv2.imshow("Cake Detection", results[0].plot())
+        if cv2.waitKey(1) == ord('q'): break
+cap.release()
+cv2.destroyAllWindows()
+rclpy.shutdown()
+
+
 
