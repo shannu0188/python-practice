@@ -4557,4 +4557,16 @@ cap.release()
 cv2.destroyAllWindows()
 rclpy.shutdown()
 
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Image
+from cv_bridge import CvBridge
+import cv2
+
+class MilkDetector(Node):
+    def __init__(self):
+        super().__init__('milk_detector')
+        self.bridge = CvBridge()
+        self.create_subscription(Image, '/camera/image_raw', self.detect, 10)
+
 
