@@ -4580,3 +4580,16 @@ class CurdDetector(Node):
         super().__init__('curd_detector')
         self.bridge = CvBridge()
         self.create_subscription(Image, '/camera/image_raw', self.detect, 10)
+
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Image
+from cv_bridge import CvBridge
+import cv2
+
+class GheeDetector(Node):
+    def __init__(self):
+        super().__init__('ghee_detector')
+        self.bridge = CvBridge()
+        self.create_subscription(Image, '/camera/image_raw', self.detect, 10)
+         
