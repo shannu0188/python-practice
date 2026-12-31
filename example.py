@@ -4650,3 +4650,27 @@ rclpy.init()
 node = FireDetector()
 rclpy.spin(node)
 rclpy.shutdown()
+
+import rclpy
+from rclpy.node import Node
+from ultralytics import YOLO
+import cv2
+
+class RoadDetector(Node):
+    def __init__(self):
+        super().__init__('road_detector')
+        self.model = YOLO('road.pt')
+        self.cap = cv2.VideoCapture(0)
+        while True:
+            ret, frame = self.cap.read()
+            if not ret: break
+            results = self.model(frame)
+            cv2.imshow("Road Detection", results[0].plot())
+            if cv2.waitKey(1) == 27: break
+        self.cap.release()
+
+rclpy.init()
+node = RoadDetector()
+rclpy.spin(node)
+rclpy.shutdown()
+
