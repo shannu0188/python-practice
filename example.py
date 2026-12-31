@@ -4623,4 +4623,30 @@ node = ObjectDetector()
 rclpy.spin(node)
 node.destroy_node()
 rclpy.shutdown()
+import rclpy
+from rclpy.node import Node
+from ultralytics import YOLO
+import cv2
 
+class FireDetector(Node):
+    def __init__(self):
+        super().__init__('fire_detector')
+        self.model = YOLO('fire.pt')
+        self.cap = cv2.VideoCapture(0)
+        self.get_logger().info("Fire Detection Started")
+        while True:
+            ret, frame = self.cap.read()
+            if not ret: break
+            results = self.model(frame)
+            for r in results:
+                for box in r.boxes:
+                    self.get_logger().warn("FIRE DETECTED!")
+            cv2.imshow("Fire Detection", frame)
+            if cv2.waitKey(1) == 27: break
+        self.cap.release()
+        cv2.destroyAllWindows()
+
+rclpy.init()
+node = FireDetector()
+rclpy.spin(node)
+rclpy.shutdown()
