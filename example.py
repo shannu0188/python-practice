@@ -4592,4 +4592,35 @@ class GheeDetector(Node):
         super().__init__('ghee_detector')
         self.bridge = CvBridge()
         self.create_subscription(Image, '/camera/image_raw', self.detect, 10)
-         
+
+import rclpy
+from rclpy.node import Node
+from ultralytics import YOLO
+import cv2
+
+class ObjectDetector(Node):
+    def __init__(self):
+        super().__init__('object_detector')
+        self.model = YOLO('yolov8n.pt')
+        self.get_logger().info("Object Detection Started")
+        cap = cv2.VideoCapture(0)
+        while cap.isOpened():
+            ret, frame = cap.read()
+            if not ret: break
+            results = self.model(frame)
+            for r in results:
+                for box in r.boxes:
+                    name = self.model.names[int(box.cls)]
+                    if name in ['person', 'car', 'bicycle', 'dog']:
+                        self.get_logger().info(f"Detected: {name}")
+            cv2.imshow("Detection", frame)
+            if cv2.waitKey(1) == 27: break
+        cap.release()
+        cv2.destroyAllWindows()
+
+rclpy.init()
+node = ObjectDetector()
+rclpy.spin(node)
+node.destroy_node()
+rclpy.shutdown()
+
