@@ -4699,3 +4699,31 @@ class Detector(Node):
 rclpy.init()
 node = Detector()
 rclpy.spin(node)
+
+
+import rclpy
+from rclpy.node import Node
+from ultralytics import YOLO
+import cv2
+
+class SpeakerDetector(Node):
+    def __init__(self):
+        super().__init__('speaker_detector')
+        self.model = YOLO('yolov8n.pt')
+        self.cam = cv2.VideoCapture(0)
+        while True:
+            ret, frame = self.cam.read()
+            if not ret:
+                break
+            results = self.model(frame)
+            for box in results[0].boxes:
+                name = self.model.names[int(box.cls[0])]
+                if name == 'speaker':
+                    self.get_logger().info("Bluetooth Speaker Detected")
+            cv2.imshow("Speaker Detection", results[0].plot())
+            if cv2.waitKey(1) == 27:
+                break
+
+rclpy.init()
+node = SpeakerDetector()
+rclpy.spin(node)
