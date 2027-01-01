@@ -4674,3 +4674,28 @@ node = RoadDetector()
 rclpy.spin(node)
 rclpy.shutdown()
 
+
+import rclpy
+from rclpy.node import Node
+from ultralytics import YOLO
+import cv2
+
+class Detector(Node):
+    def __init__(self):
+        super().__init__('object_detector')
+        self.model = YOLO('yolov8n.pt')
+        self.cam = cv2.VideoCapture(0)
+        while True:
+            ret, frame = self.cam.read()
+            if not ret: break
+            results = self.model(frame)
+            for box in results[0].boxes:
+                name = self.model.names[int(box.cls[0])]
+                if name in ['person', 'car', 'bottle', 'tv']:
+                    print("Detected:", name)
+            cv2.imshow("Detection", results[0].plot())
+            if cv2.waitKey(1) == 27: break
+
+rclpy.init()
+node = Detector()
+rclpy.spin(node)
